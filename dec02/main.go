@@ -23,7 +23,7 @@ func init() {
 }
 
 // compute the distance covered by a program
-func computeLength(program []uint8) int {
+func computeDistance(program []uint8) int {
 	distance := 0
 	for _, step := range program {
 		segment := distance / numPositions
@@ -84,10 +84,8 @@ func convertToLongest(r result, startChar uint8) result {
 		}
 		r.seen[candidate] = true
 		if !slices.Contains(r.remaining, candidate) { // not available
-			r.seen[candidate] = true
 			continue
 		}
-
 		// add the candidate jumps
 		next, rest := partition(r.remaining, candidate)
 		r.optimized = append(r.optimized, next...)
@@ -104,7 +102,7 @@ func convertToLongest(r result, startChar uint8) result {
 
 func main() {
 	steps := []uint8(strings.TrimSpace(inputProgram))
-	fmt.Println("Part 1 length:", computeLength(steps))
+	fmt.Println("Part 1 length:", computeDistance(steps))
 	r := result{
 		seen:      map[uint8]bool{},
 		remaining: steps,
@@ -113,5 +111,5 @@ func main() {
 	if len(r.optimized) != len(steps) {
 		panic("invariant violated")
 	}
-	fmt.Println("Part 2 length:", computeLength(r.optimized))
+	fmt.Println("Part 2 length:", computeDistance(r.optimized))
 }
