@@ -82,6 +82,7 @@ func convertToLongest(r result, startChar uint8) result {
 		if r.seen[candidate] { // already processed
 			continue
 		}
+		r.seen[candidate] = true
 		if !slices.Contains(r.remaining, candidate) { // not available
 			r.seen[candidate] = true
 			continue
@@ -91,8 +92,6 @@ func convertToLongest(r result, startChar uint8) result {
 		next, rest := partition(r.remaining, candidate)
 		r.optimized = append(r.optimized, next...)
 		r.remaining = rest
-		r.seen[candidate] = true
-
 		// reprocess with this candidate as a starting point
 		return convertToLongest(r, candidate)
 	}
