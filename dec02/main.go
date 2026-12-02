@@ -79,19 +79,26 @@ type result struct {
 // moves chars from remaining to optimized inside the result, recursively, one character at a time
 func convertToLongest(r result, startChar uint8) result {
 	for _, candidate := range candidatesInOrder(startChar) {
-		if r.seen[candidate] {
+		if r.seen[candidate] { // already processed
 			continue
 		}
-		if !slices.Contains(r.remaining, candidate) {
+		if !slices.Contains(r.remaining, candidate) { // not available
 			r.seen[candidate] = true
 			continue
 		}
 
+		// add the candidate jumps
 		next, rest := partition(r.remaining, candidate)
 		r.optimized = append(r.optimized, next...)
 		r.remaining = rest
 		r.seen[candidate] = true
+
+		// reprocess with this candidate as a starting point
 		return convertToLongest(r, candidate)
+	}
+	// nothing left to process
+	if len(r.remaining) > 0 {
+		panic("invariant violated")
 	}
 	return r
 }
