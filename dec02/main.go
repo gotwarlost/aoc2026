@@ -13,12 +13,12 @@ var inputProgram string
 const numPositions = 6
 
 var ordering = []uint8("roygbvroygbv")
-var positions map[uint8]int
+var offsets map[uint8]int
 
 func init() {
-	positions = map[uint8]int{}
+	offsets = map[uint8]int{}
 	for i := range numPositions {
-		positions[ordering[i]] = i
+		offsets[ordering[i]] = i
 	}
 }
 
@@ -28,7 +28,7 @@ func computeLength(program []uint8) int {
 	for _, step := range program {
 		segment := distance / numPositions
 		offset := distance % numPositions
-		wantOffset := positions[step] % numPositions
+		wantOffset := offsets[step] % numPositions
 		if wantOffset <= offset {
 			segment++
 		}
