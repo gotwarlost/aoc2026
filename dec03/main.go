@@ -13,7 +13,6 @@ type point struct {
 	row, col int
 }
 
-var forestPoints []point
 var forest map[point]bool
 
 func init() {
@@ -23,7 +22,6 @@ func init() {
 		for j, col := range strings.Split(line, "") {
 			if col == "#" {
 				pt := point{i, j}
-				forestPoints = append(forestPoints, pt)
 				forest[pt] = true
 			}
 		}
@@ -33,11 +31,14 @@ func init() {
 func main() {
 	allSquares := 0
 	unrotatedSquares := 0
-	for i, first := range forestPoints {
-		for _, second := range forestPoints[i+1:] {
+	for first := range forest {
+		for second := range forest {
+			if first == second {
+				continue
+			}
 			rowOffset := second.row - first.row
 			colOffset := second.col - first.col
-			if rowOffset < 0 && colOffset < 0 {
+			if rowOffset < 0 || colOffset < 0 {
 				continue
 			}
 			third := point{first.row + colOffset, first.col - rowOffset}
@@ -51,5 +52,5 @@ func main() {
 		}
 	}
 	fmt.Println("p1", unrotatedSquares)
-	fmt.Println("p2", allSquares/2)
+	fmt.Println("p2", allSquares)
 }
