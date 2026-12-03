@@ -10,7 +10,7 @@ import (
 var inputs string
 
 type point struct {
-	row, col int
+	x, y int
 }
 
 var forest map[point]bool
@@ -21,7 +21,7 @@ func init() {
 	for i, line := range lines {
 		for j, col := range strings.Split(line, "") {
 			if col == "#" {
-				pt := point{i, j}
+				pt := point{j, i}
 				forest[pt] = true
 			}
 		}
@@ -29,28 +29,28 @@ func init() {
 }
 
 func main() {
-	allSquares := 0
-	unrotatedSquares := 0
-	for first := range forest {
-		for second := range forest {
-			if first == second {
+	all := 0
+	unrotated := 0
+	for p1 := range forest {
+		for p2 := range forest {
+			if p1 == p2 {
 				continue
 			}
-			rowOffset := second.row - first.row
-			colOffset := second.col - first.col
-			if rowOffset < 0 || colOffset < 0 {
+			dx := p2.x - p1.x
+			dy := p2.y - p1.y
+			if dx < 0 || dy < 0 {
 				continue
 			}
-			third := point{first.row + colOffset, first.col - rowOffset}
-			fourth := point{second.row + colOffset, second.col - rowOffset}
-			if forest[third] && forest[fourth] {
-				allSquares++
-				if first.row == second.row {
-					unrotatedSquares++
+			p3 := point{p1.x + dy, p1.y - dx}
+			p4 := point{p2.x + dy, p2.y - dx}
+			if forest[p3] && forest[p4] {
+				all++
+				if dy == 0 {
+					unrotated++
 				}
 			}
 		}
 	}
-	fmt.Println("p1", unrotatedSquares)
-	fmt.Println("p2", allSquares)
+	fmt.Println("p1", unrotated)
+	fmt.Println("p2", all)
 }
