@@ -133,8 +133,7 @@ func allExpressionOfLength(exprs []expr, n int) [][]expr {
 	for _, e := range exprs {
 		minusOneExprs := allExpressionOfLength(exprs, n-1)
 		for _, me := range minusOneExprs {
-			full := append([]expr{e}, me...)
-			ret = append(ret, full)
+			ret = append(ret, append([]expr{e}, me...))
 		}
 	}
 	return ret
