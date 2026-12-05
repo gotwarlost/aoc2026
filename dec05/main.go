@@ -3,8 +3,6 @@ package main
 import (
 	_ "embed"
 	"fmt"
-	"log"
-	"sort"
 	"strconv"
 	"strings"
 )
@@ -42,7 +40,7 @@ type expr struct {
 	v2 int
 }
 
-func (e expr) applySimple(current int) int {
+func (e expr) apply(current int) int {
 	s := fmt.Sprint(current)
 
 	switch e.op {
@@ -69,6 +67,14 @@ func (e expr) applySimple(current int) int {
 	default:
 		panic("unsupported op")
 	}
+}
+
+func (e expr) applyLimited(current int) int {
+	result := e.apply(current)
+	if result > 9999 {
+		return current
+	}
+	return result
 }
 
 func makeExpressions() []expr {
@@ -102,14 +108,13 @@ func makeExpressions() []expr {
 			exprs = append(exprs, expr{op: opAppend, v1: toInt(t)})
 		}
 	}
-	log.Println("Expressions:", exprs)
 	return exprs
 }
 
 func applyExpressions(exprs []expr) int {
 	n := 0
 	for _, e := range exprs {
-		n = e.applySimple(n)
+		n = e.apply(n)
 	}
 	return n
 }
@@ -137,6 +142,14 @@ func mixes(exprs []expr, n int) [][]expr {
 	return ret
 }
 
+func sumVals(m map[int]bool) int {
+	ret := 0
+	for k := range m {
+		ret += k
+	}
+	return ret
+}
+
 func part1() {
 	exprs := makeExpressions()
 	mixers := mixes(exprs, 3)
@@ -145,20 +158,28 @@ func part1() {
 		n := applyExpressions(m)
 		seen[n] = true
 	}
-	var vals []int
-	for k := range seen {
-		vals = append(vals, k)
+	fmt.Println("Part 1 sum:", sumVals(seen))
+}
+
+func tryNext(current int, exprs []expr, seen map[int]bool, depth int) {
+	// keep applying stuff but terminate when we hit a number already seen
+	for _, e := range exprs {
+		next := e.applyLimited(current)
+		if !seen[next] {
+			seen[next] = true
+			tryNext(next, exprs, seen, depth+1)
+		}
 	}
-	sum := 0
-	sort.Ints(vals)
-	log.Println("values:")
-	for _, v := range vals {
-		log.Println("\t", v)
-		sum += v
-	}
-	fmt.Println("Sum:", sum)
+}
+
+func part2() {
+	seen := map[int]bool{0: true}
+	exprs := makeExpressions()
+	tryNext(0, exprs, seen, 0)
+	fmt.Println("Part 2 sum:", sumVals(seen))
 }
 
 func main() {
 	part1()
+	part2()
 }
