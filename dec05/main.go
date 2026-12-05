@@ -159,13 +159,13 @@ func part1() {
 	fmt.Println("Part 1 sum:", sumVals(seen))
 }
 
-func tryNext(current int, exprs []expr, seen map[int]bool, depth int) {
+func tryNext(current int, exprs []expr, seen map[int]bool) {
 	// keep applying stuff but terminate when we hit a number already seen
 	for _, e := range exprs {
 		next := e.applyLimited(current)
 		if !seen[next] {
 			seen[next] = true
-			tryNext(next, exprs, seen, depth+1)
+			tryNext(next, exprs, seen)
 		}
 	}
 }
@@ -173,7 +173,7 @@ func tryNext(current int, exprs []expr, seen map[int]bool, depth int) {
 func part2() {
 	seen := map[int]bool{0: true}
 	exprs := makeExpressions()
-	tryNext(0, exprs, seen, 0)
+	tryNext(0, exprs, seen)
 	fmt.Println("Part 2 sum:", sumVals(seen))
 }
 
