@@ -23,27 +23,27 @@ func toOct(n int) int {
 	return toInt(o)
 }
 
-type op string
+type operator string
 
 const (
-	opAppend    op = "a"
-	opMult      op = "m"
-	opDiv       op = "d"
-	opReplace   op = "r"
-	opOct       op = "o"
-	opBackspace op = "b"
+	opAppend    operator = "a"
+	opMult      operator = "m"
+	opDiv       operator = "d"
+	opReplace   operator = "r"
+	opOct       operator = "o"
+	opBackspace operator = "b"
 )
 
-type expr struct {
-	op op
+type operation struct {
+	op operator
 	v1 int
 	v2 int
 }
 
-func (e expr) apply(current int) int {
+func (o operation) apply(current int) int {
 	s := fmt.Sprint(current)
 
-	switch e.op {
+	switch o.op {
 	case opOct:
 		return toOct(current)
 	case opBackspace:
@@ -53,30 +53,30 @@ func (e expr) apply(current int) int {
 		return toInt(s[:len(s)-1])
 	case opAppend:
 		if current == 0 {
-			return e.v1
+			return o.v1
 		}
-		return toInt(fmt.Sprintf("%s%d", s, e.v1))
+		return toInt(fmt.Sprintf("%s%d", s, o.v1))
 	case opMult:
-		return current * e.v1
+		return current * o.v1
 	case opDiv:
-		return current / e.v1
+		return current / o.v1
 	case opReplace:
-		return toInt(strings.ReplaceAll(s, fmt.Sprint(e.v1), fmt.Sprint(e.v2)))
+		return toInt(strings.ReplaceAll(s, fmt.Sprint(o.v1), fmt.Sprint(o.v2)))
 	default:
 		panic("unsupported op")
 	}
 }
 
-func (e expr) applyLimited(current int) int {
-	result := e.apply(current)
+func (o operation) applyLimited(current int) int {
+	result := o.apply(current)
 	if result > 9999 {
 		return current
 	}
 	return result
 }
 
-func makeExpressions() []expr {
-	var exprs []expr
+func makeOperations() []operation {
+	var ops []operation
 	terms := strings.Split(strings.TrimSpace(inputs), " ")
 	for _, t := range terms {
 		if !(strings.HasPrefix(t, "[") && strings.HasSuffix(t, "]")) {
@@ -88,25 +88,25 @@ func makeExpressions() []expr {
 		t = t[1 : len(t)-1]
 		switch {
 		case t == "bksp":
-			exprs = append(exprs, expr{op: opBackspace})
+			ops = append(ops, operation{op: opBackspace})
 		case t == "oct":
-			exprs = append(exprs, expr{op: opOct})
+			ops = append(ops, operation{op: opOct})
 		case t[0] == '*':
-			exprs = append(exprs, expr{op: opMult, v1: toInt(t[1:])})
+			ops = append(ops, operation{op: opMult, v1: toInt(t[1:])})
 		case t[0] == '/':
-			exprs = append(exprs, expr{op: opDiv, v1: toInt(t[1:])})
+			ops = append(ops, operation{op: opDiv, v1: toInt(t[1:])})
 		case strings.Contains(t, "->"):
 			i := strings.Index(t, "->")
-			exprs = append(exprs, expr{
+			ops = append(ops, operation{
 				op: opReplace,
 				v1: toInt(t[:i]),
 				v2: toInt(t[i+2:]),
 			})
 		default:
-			exprs = append(exprs, expr{op: opAppend, v1: toInt(t)})
+			ops = append(ops, operation{op: opAppend, v1: toInt(t)})
 		}
 	}
-	return exprs
+	return ops
 }
 
 func sumVals(m map[int]bool) int {
@@ -117,42 +117,42 @@ func sumVals(m map[int]bool) int {
 	return ret
 }
 
-func try3(current int, exprs []expr, seen map[int]bool, depth int) {
-	for _, e := range exprs {
-		next := e.apply(current)
+func try3(current int, ops []operation, seen map[int]bool, depth int) {
+	for _, o := range ops {
+		next := o.apply(current)
 		if depth == 2 {
 			seen[next] = true
 		} else {
-			try3(next, exprs, seen, depth+1)
+			try3(next, ops, seen, depth+1)
 		}
 	}
 
 }
 
-func part1(exprs []expr) {
+func part1(ops []operation) {
 	seen := map[int]bool{0: true}
-	try3(0, exprs, seen, 0)
+	try3(0, ops, seen, 0)
 	fmt.Println("Part 1 sum:", sumVals(seen))
 }
 
-func tryMore(current int, exprs []expr, seen map[int]bool) {
-	for _, e := range exprs {
-		next := e.applyLimited(current)
+func tryMore(current int, ops []operation, seen map[int]bool) {
+	for _, o := range ops {
+		next := o.applyLimited(current)
 		if !seen[next] {
 			seen[next] = true
-			tryMore(next, exprs, seen)
+			tryMore(next, ops, seen)
 		}
 	}
 }
 
-func part2(exprs []expr) {
+func part2(ops []operation) {
 	seen := map[int]bool{0: true}
-	tryMore(0, exprs, seen)
+	tryMore(0, ops, seen)
 	fmt.Println("Part 2 sum:", sumVals(seen))
 }
 
 func main() {
-	exprs := makeExpressions()
-	part1(exprs)
-	part2(exprs)
+	ops := makeOperations()
+	part1(ops)
+	part2(ops)
 }
