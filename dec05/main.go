@@ -117,7 +117,7 @@ func applyExpressions(exprs []expr) int {
 	return n
 }
 
-func mixes(exprs []expr, n int) [][]expr {
+func allExpressionOfLength(exprs []expr, n int) [][]expr {
 	if n < 1 {
 		panic("wtf")
 	}
@@ -131,7 +131,7 @@ func mixes(exprs []expr, n int) [][]expr {
 	}
 
 	for _, e := range exprs {
-		minusOneExprs := mixes(exprs, n-1)
+		minusOneExprs := allExpressionOfLength(exprs, n-1)
 		for _, me := range minusOneExprs {
 			full := append([]expr{e}, me...)
 			ret = append(ret, full)
@@ -150,7 +150,7 @@ func sumVals(m map[int]bool) int {
 
 func part1() {
 	exprs := makeExpressions()
-	mixers := mixes(exprs, 3)
+	mixers := allExpressionOfLength(exprs, 3)
 	seen := map[int]bool{}
 	for _, m := range mixers {
 		n := applyExpressions(m)
