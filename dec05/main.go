@@ -55,15 +55,13 @@ func (e expr) apply(current int) int {
 		if current == 0 {
 			return e.v1
 		}
-		s2 := fmt.Sprintf("%s%d", s, e.v1)
-		return toInt(s2)
+		return toInt(fmt.Sprintf("%s%d", s, e.v1))
 	case opMult:
 		return current * e.v1
 	case opDiv:
 		return current / e.v1
 	case opReplace:
-		s2 := strings.ReplaceAll(s, fmt.Sprint(e.v1), fmt.Sprint(e.v2))
-		return toInt(s2)
+		return toInt(strings.ReplaceAll(s, fmt.Sprint(e.v1), fmt.Sprint(e.v2)))
 	default:
 		panic("unsupported op")
 	}
