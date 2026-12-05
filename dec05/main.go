@@ -109,36 +109,6 @@ func makeExpressions() []expr {
 	return exprs
 }
 
-func applyExpressions(exprs []expr) int {
-	n := 0
-	for _, e := range exprs {
-		n = e.apply(n)
-	}
-	return n
-}
-
-func allExpressionOfLength(exprs []expr, n int) [][]expr {
-	if n < 1 {
-		panic("wtf")
-	}
-
-	var ret [][]expr
-	if n == 1 {
-		for _, e := range exprs {
-			ret = append(ret, []expr{e})
-		}
-		return ret
-	}
-
-	for _, e := range exprs {
-		minusOneExprs := allExpressionOfLength(exprs, n-1)
-		for _, me := range minusOneExprs {
-			ret = append(ret, append([]expr{e}, me...))
-		}
-	}
-	return ret
-}
-
 func sumVals(m map[int]bool) int {
 	ret := 0
 	for k := range m {
@@ -147,36 +117,42 @@ func sumVals(m map[int]bool) int {
 	return ret
 }
 
-func part1() {
-	exprs := makeExpressions()
-	mixers := allExpressionOfLength(exprs, 3)
-	seen := map[int]bool{}
-	for _, m := range mixers {
-		n := applyExpressions(m)
-		seen[n] = true
+func try3(current int, exprs []expr, seen map[int]bool, depth int) {
+	for _, e := range exprs {
+		next := e.apply(current)
+		if depth == 2 {
+			seen[next] = true
+		} else {
+			try3(next, exprs, seen, depth+1)
+		}
 	}
+
+}
+
+func part1(exprs []expr) {
+	seen := map[int]bool{0: true}
+	try3(0, exprs, seen, 0)
 	fmt.Println("Part 1 sum:", sumVals(seen))
 }
 
-func tryNext(current int, exprs []expr, seen map[int]bool) {
-	// keep applying stuff but terminate when we hit a number already seen
+func tryMore(current int, exprs []expr, seen map[int]bool) {
 	for _, e := range exprs {
 		next := e.applyLimited(current)
 		if !seen[next] {
 			seen[next] = true
-			tryNext(next, exprs, seen)
+			tryMore(next, exprs, seen)
 		}
 	}
 }
 
-func part2() {
+func part2(exprs []expr) {
 	seen := map[int]bool{0: true}
-	exprs := makeExpressions()
-	tryNext(0, exprs, seen)
+	tryMore(0, exprs, seen)
 	fmt.Println("Part 2 sum:", sumVals(seen))
 }
 
 func main() {
-	part1()
-	part2()
+	exprs := makeExpressions()
+	part1(exprs)
+	part2(exprs)
 }
