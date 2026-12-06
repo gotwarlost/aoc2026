@@ -21,6 +21,25 @@ func toInt(s string) int {
 
 type graph map[int][]int
 
+func makeNodes() graph {
+	nodes := map[int][]int{}
+	for s := range strings.SplitSeq(strings.TrimSpace(input), "\n") {
+		lr := strings.SplitN(s, "-", 2)
+		if len(lr) != 2 {
+			panic("bad input:" + s)
+		}
+		first := toInt(lr[0])
+
+		rest := strings.Split(lr[1], ",")
+		for _, r := range rest {
+			second := toInt(r)
+			nodes[first] = append(nodes[first], second)
+			nodes[second] = append(nodes[second], first)
+		}
+	}
+	return nodes
+}
+
 func (g graph) periphery() (p graph, corners []int) {
 	// subgraph of nodes on the periphery
 	p = map[int][]int{}
@@ -109,37 +128,6 @@ func (g graph) toGrid() *grid {
 	return gr
 }
 
-func makeNodes() graph {
-	nodes := map[int][]int{}
-	for s := range strings.SplitSeq(strings.TrimSpace(input), "\n") {
-		lr := strings.SplitN(s, "-", 2)
-		if len(lr) != 2 {
-			panic("bad input:" + s)
-		}
-		first := toInt(lr[0])
-
-		rest := strings.Split(lr[1], ",")
-		for _, r := range rest {
-			second := toInt(r)
-			nodes[first] = append(nodes[first], second)
-			nodes[second] = append(nodes[second], first)
-		}
-	}
-	return nodes
-}
-
-func common(c1, c2 []int, exclude int) int {
-	for _, c := range c1 {
-		if c == exclude {
-			continue
-		}
-		if slices.Contains(c2, c) {
-			return c
-		}
-	}
-	panic("no common")
-}
-
 type point struct {
 	row, col int
 }
@@ -158,7 +146,7 @@ type grid struct {
 	cells  [][]int
 }
 
-func (g *grid) findCoordinate(val int) point {
+func (g *grid) find(val int) point {
 	for i, row := range g.cells {
 		for j := range row {
 			if g.cells[i][j] == val {
@@ -170,6 +158,17 @@ func (g *grid) findCoordinate(val int) point {
 }
 
 func fillGrid(nodes graph, g *grid) {
+	common := func(c1, c2 []int, exclude int) int {
+		for _, c := range c1 {
+			if c == exclude {
+				continue
+			}
+			if slices.Contains(c2, c) {
+				return c
+			}
+		}
+		panic("no common")
+	}
 	for i := 1; i < g.height; i++ {
 		for j := 1; j < g.width; j++ {
 			above := g.cells[i-1][j]
@@ -181,18 +180,15 @@ func fillGrid(nodes graph, g *grid) {
 }
 
 func variations(g *grid, base map[int]point) []map[int]point {
-	rot := func(p point) point {
-		return point{row: g.width - 1 - p.col, col: p.row}
-	}
-	rotAll := func(in map[int]point) map[int]point {
+	rotate := func(in map[int]point) map[int]point {
 		ret := map[int]point{}
 		for k, v := range in {
-			ret[k] = rot(v)
+			ret[k] = point{row: g.width - 1 - v.col, col: v.row}
 		}
 		return ret
 	}
 
-	hFlip := func(in map[int]point) map[int]point {
+	horizontalFlip := func(in map[int]point) map[int]point {
 		ret := map[int]point{}
 		for k, v := range in {
 			ret[k] = point{v.row, g.width - 1 - v.col}
@@ -201,12 +197,12 @@ func variations(g *grid, base map[int]point) []map[int]point {
 	}
 
 	var candidates []map[int]point
-	candidates = append(candidates, base, hFlip(base))
+	candidates = append(candidates, base, horizontalFlip(base))
 
 	prev := base
 	for range 3 {
-		curr := rotAll(prev)
-		candidates = append(candidates, curr, hFlip(curr))
+		curr := rotate(prev)
+		candidates = append(candidates, curr, horizontalFlip(curr))
 		prev = curr
 	}
 	return candidates
@@ -216,10 +212,10 @@ func part2(g *grid) {
 	idToFind := 2026
 
 	candidates := variations(g, map[int]point{
-		1:        g.findCoordinate(1),
-		2:        g.findCoordinate(2),
-		3:        g.findCoordinate(3),
-		idToFind: g.findCoordinate(idToFind),
+		1:        g.find(1),
+		2:        g.find(2),
+		3:        g.find(3),
+		idToFind: g.find(idToFind),
 	})
 
 	expected := map[int]point{
