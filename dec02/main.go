@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-//go:embed inputs.txt
+//go:embed test.txt
 var inputProgram string
 
 const numPositions = 6

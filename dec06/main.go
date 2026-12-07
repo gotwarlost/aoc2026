@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-//go:embed input.txt
+//go:embed test.txt
 var input string
 
 func toInt(s string) int {
