@@ -54,7 +54,7 @@ func init() {
 func reverse(s string) string {
 	b := []uint8(s)
 	l := len(b)
-	for i := 0; i < len(b)/2; i++ {
+	for i := 0; i < l/2; i++ {
 		b[i], b[l-i-1] = b[l-i-1], b[i]
 	}
 	return string(b)
