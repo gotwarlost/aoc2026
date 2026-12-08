@@ -98,7 +98,7 @@ func getPassword(startOffset int64) string {
 				leading = previousPiece[len(previousPiece)+startIndex:]
 				startIndex = 0
 			}
-			trailing := piece[startIndex : end-prevLength]
+			trailing := piece[startIndex:endIndex]
 			return leading + trailing
 		}
 		counter++
