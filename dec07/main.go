@@ -244,38 +244,6 @@ func (rm *ruleManager) loadRules(text string) []ruleWithSubject {
 }
 
 func (rm *ruleManager) compress(all []ruleWithSubject, am *aliasManager) ([]ruleWithSubject, bool) {
-	/*
-		rels := map[string]map[string]bool{}
-		for _, rs := range all {
-			if r, ok := rs.rule.(relRule); ok {
-				rels[rs.subject] = r.relativeTo
-			}
-		}
-		for _, rs := range all {
-			if r, ok := rs.rule.(betweenRule); ok {
-				if
-			}
-		}
-		for subject, rules := range betweenRules {
-			for _, br := range rules {
-				points := map[string]string{
-					br.first:  "end",
-					br.second: "end",
-					subject:   "mid",
-				}
-				for k, originType := range points {
-					for _, rr := range relativeRules[k] {
-						destType := points[rr.relativeTo]
-						if destType == "" {
-							destType = "unknown"
-						}
-						log.Println("FOUND", br.String(), originType, destType, rr.String())
-					}
-
-				}
-			}
-		}
-	*/
 	hr := map[string][]string{}
 	for _, rs := range all {
 		hash := rs.rule.String()
