@@ -66,7 +66,7 @@ func reverse(s string) string {
 	n * (n + 1 ) / 2 >= fixed-number
 	n * (n + 1 ) >= 2*fixed-number
 	n approx= 2*sqrt(2*fixed-number)
-	We only need to store the first `n` chars because we will be able to extract whatever we want from it.
+	We only need to store the first 2n chars - `n` chars at nth position, because we will be able to extract whatever we want from it.
 */
 
 func getPassword(startOffset int64) string {
