@@ -73,7 +73,7 @@ func getPassword(startOffset int64) string {
 	end := in.start + startOffset + int64(in.length)
 	current := in.seed
 	currentLength := int64(len(current))
-	n := int(2*math.Sqrt(2*float64(end))) + 1
+	n := int(2 * math.Sqrt(2*float64(end)))
 	buildString := true
 
 	counter := 0
